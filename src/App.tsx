@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import { Button, Col, Container, Form, Row, Image } from 'react-bootstrap';
+import { Alert, Button, Col, Container, Form, Row, Image } from 'react-bootstrap';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './App.css';
 
@@ -66,6 +66,7 @@ function App() {
   const [image, setImage] = useState('');
   const [tag, setTag] = useState('');
   const [categories, setCategories] = useState<string[]>([]);
+  const [submitError, setSubmitError] = useState('');
 
   const onSubmit: SubmitHandler<SubmitData> = (data) => {
     const submitData = {
@@ -78,6 +79,7 @@ function App() {
       tag: data.tag.split('\n'),
     };
     console.log(submitData);
+    setSubmitError('');
     fetch(`${apiEndpointUrl}/api/post`, {
       method: 'POST',
       headers: {
@@ -88,7 +90,13 @@ function App() {
     }).then((res) => {
       if (res.ok) {
         window.close();
+        return;
       }
+      const statusDetail = res.status ? ` (HTTP ${res.status}${res.statusText ? ` ${res.statusText}` : ''})` : '';
+      setSubmitError(`Failed to save the clip${statusDetail}.`);
+    }).catch((error: unknown) => {
+      const detail = error instanceof Error && error.message ? error.message : 'Unexpected error';
+      setSubmitError(`Failed to save the clip: ${detail}`);
     });
   };
 
@@ -186,6 +194,11 @@ function App() {
             <Form.Group>
               <Form.Control as='textarea' rows={6} size='sm' placeholder='tag' defaultValue={tag} {...register('tag')} />
             </Form.Group>
+            {submitError !== '' && (
+              <Alert variant='danger' role='alert' className='mb-2'>
+                {submitError}
+              </Alert>
+            )}
             <Button variant='primary' type='submit' size='sm' style={{ width: '100%' }}>
               Submit
             </Button>
