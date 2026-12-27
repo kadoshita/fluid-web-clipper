@@ -75,7 +75,7 @@ function App() {
       description: data.description,
       comment: data.comment,
       image: image,
-      tag: data.tag.split('\n'),
+      tag: data.tag.split('\n').filter((tag) => tag.trim() !== ''),
     };
     console.log(submitData);
     fetch(`${apiEndpointUrl}/api/post`, {
