@@ -35,8 +35,17 @@ export function getTitle(): PageInfo {
     meta.find((m) => m.getAttribute('property') === 'og:description')?.getAttribute('content') ||
     meta.find((m) => m.getAttribute('name') === 'description')?.getAttribute('content') ||
     '';
-  const image =
-    meta.find((m) => m.getAttribute('property') === 'og:image')?.getAttribute('content') || meta.find((m) => m.getAttribute('name') === 'image')?.getAttribute('content') || '';
+  const imageContent =
+    meta.find((m) => m.getAttribute('property') === 'og:image')?.getAttribute('content')?.trim() ||
+    meta.find((m) => m.getAttribute('name') === 'image')?.getAttribute('content')?.trim();
+  let image = '';
+  if (imageContent) {
+    try {
+      image = new URL(imageContent, document.baseURI).href;
+    } catch {
+      // Invalid image metadata should not prevent clipping the page.
+    }
+  }
   const tag =
     meta.find((m) => m.getAttribute('property') === 'og:keywords')?.getAttribute('content') ||
     meta.find((m) => m.getAttribute('name') === 'keywords')?.getAttribute('content') ||
