@@ -41,7 +41,7 @@ test.describe('popup', () => {
     await popup.getByPlaceholder('Category').fill('tech');
     await popup.getByPlaceholder('Description').fill('desc here');
     await popup.getByPlaceholder('Comment').fill('a comment');
-    await popup.getByPlaceholder('tag').fill('tag1\ntag2');
+    await popup.getByPlaceholder('tag').fill('\ntag1\n\n  \ntag2\n');
 
     await Promise.all([popup.waitForEvent('close'), popup.getByRole('button', { name: 'Submit' }).click()]);
 
