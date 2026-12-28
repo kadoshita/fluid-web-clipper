@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { Button, Col, Container, Form, Row, Image } from 'react-bootstrap';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -66,6 +66,8 @@ function App() {
   const [image, setImage] = useState('');
   const [tag, setTag] = useState('');
   const [categories, setCategories] = useState<string[]>([]);
+  // Keep the API's first category as the domain default and sort only the suggestions.
+  const categorySuggestions = useMemo(() => [...categories].sort((a, b) => a.localeCompare(b)), [categories]);
 
   const onSubmit: SubmitHandler<SubmitData> = (data) => {
     const submitData = {
@@ -171,7 +173,7 @@ function App() {
             <Form.Group>
               <Form.Control type='text' list='categories' size='sm' placeholder='Category' defaultValue={categories[0]} {...register('category', { required: true })} />
               <datalist id='categories'>
-                {categories.map((c, i) => (
+                {categorySuggestions.map((c, i) => (
                   <option key={i} value={c} />
                 ))}
               </datalist>
